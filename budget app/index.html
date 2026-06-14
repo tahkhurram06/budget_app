@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BudgetFlow — Smart Expense Tracker</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+        <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+</head>
+
+<body>
+    <!-- HEADER -->
+    <header>
+        <div class="header-inner">
+            <div class="logo">
+                <div class="logo-icon">💰</div>
+                <span class="logo-text">BudgetFlow</span>
+            </div>
+            <div class="header-date" id="headerDate"></div>
+        </div>
+    </header>
+
+    <!-- BALANCE HERO -->
+    <div class="balance-hero">
+        <div class="balance-card">
+            <div class="balance-item">
+                <div class="balance-label">Total Budget</div>
+                <div class="balance-value" id="totalBudgetDisplay">PKR 0</div>
+            </div>
+            <div class="balance-divider"></div>
+            <div class="balance-item">
+                <div class="balance-label">Expenses</div>
+                <div class="balance-value" id="totalExpensesDisplay">PKR 0</div>
+            </div>
+            <div class="balance-divider"></div>
+            <div class="balance-item">
+                <div class="balance-label">Balance</div>
+                <div class="balance-value" id="balanceDisplay">PKR 0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+
+        <!-- BUDGET + EXPENSE INPUT PANEL -->
+        <div class="budget-section">
+
+            <!-- Set Budget -->
+            <div class="budget-panel">
+                <div class="card-title">📊 Budget</div>
+                <div class="field">
+                    <label>Total Amount</label>
+                    <input type="number" id="budgetInput" placeholder="e.g. 50000" min="0" />
+                </div>
+                <button class="btn btn-primary btn-full" onclick="setBudget()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    Set Budget
+                </button>
+                <div class="progress-wrap" id="progressWrap" style="display:none">
+                    <div class="progress-meta">
+                        <span>Spent</span>
+                        <span id="progressPct">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Expense -->
+            <div class="budget-panel">
+                <div class="card-title">➕ Add Entry</div>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                    <div class="field">
+                        <label>Title</label>
+                        <input type="text" id="expenseTitle" placeholder="e.g. Net Recharge" />
+                    </div>
+                    <div class="field">
+                        <label>Amount (PKR)</label>
+                        <input type="number" id="expenseCost" placeholder="e.g. 1200" min="0" />
+                    </div>
+                    <div class="field">
+                        <label>Type & Category</label>
+                        <select id="expenseType">
+                            <option value="expense-food">🍔 Expense — Food</option>
+                            <option value="expense-transport">🚗 Expense — Transport</option>
+                            <option value="expense-health">💊 Expense — Health</option>
+                            <option value="expense-entertainment">🎬 Expense — Entertainment</option>
+                            <option value="expense-shopping">🛍 Expense — Shopping</option>
+                            <option value="expense-bills">🧾 Expense — Bills</option>
+                            <option value="expense-other">📦 Expense — Other</option>
+                            <option value="income-income">💵 Income</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary btn-full" onclick="addExpense()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        Check Amount
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXPENSE LIST -->
+        <div class="card">
+            <div class="list-header">
+                <div class="card-title" style="margin-bottom:0">📋 Expense List</div>
+                <span class="list-count" id="listCount">0 entries</span>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="filter-tabs" id="filterTabs" style="margin-bottom:16px">
+                <button class="filter-tab active" onclick="setFilter('all', this)">All</button>
+                <button class="filter-tab" onclick="setFilter('expense', this)">Expenses</button>
+                <button class="filter-tab" onclick="setFilter('income', this)">Income</button>
+            </div>
+
+            <div id="expenseList">
+                <div class="empty-state">
+                    <div class="empty-icon">🗂️</div>
+                    <div class="empty-text">No entries yet. Add your first one above!</div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /main -->
+
+    <!-- EDIT MODAL -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal">
+            <div class="modal-title">✏️ Edit Entry</div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+                <div class="field">
+                    <label>Title</label>
+                    <input type="text" id="editTitle" placeholder="Entry title" />
+                </div>
+                <div class="field">
+                    <label>Amount (PKR)</label>
+                    <input type="number" id="editAmount" placeholder="Amount" min="0" />
+                </div>
+                <div class="field">
+                    <label>Type & Category</label>
+                    <select id="editType">
+                        <option value="expense-food">🍔 Expense — Food</option>
+                        <option value="expense-transport">🚗 Expense — Transport</option>
+                        <option value="expense-health">💊 Expense — Health</option>
+                        <option value="expense-entertainment">🎬 Expense — Entertainment</option>
+                        <option value="expense-shopping">🛍 Expense — Shopping</option>
+                        <option value="expense-bills">🧾 Expense — Bills</option>
+                        <option value="expense-other">📦 Expense — Other</option>
+                        <option value="income-income">💵 Income</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveEdit()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+</body>
+
+</html>
